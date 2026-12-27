@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Room Idea</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#23262b; --sub:#5d636b; --line:#dfdbd1; --accent:#9a3b26; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6; word-break:keep-all;
+         font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:48px 16px; }
+  h1 { margin:0; font-size:2.2rem; line-height:1.25; }
+  .intro { margin:8px 0 20px; color:var(--sub); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px; }
+  .filters button { font:inherit; font-size:.9rem; padding:6px 14px; border:1px solid var(--line);
+                    border-radius:99px; background:var(--card); color:var(--ink); cursor:pointer; }
+  .filters button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  /* 화면 폭에 따라 3칸 → 2칸 → 1칸으로 자동 변경 */
+  .grid { display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); }
+  .card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .card:hover { border-color:var(--accent); }
+  .thumb { display:grid; place-items:center; aspect-ratio:16/9; overflow:hidden; border-radius:8px;
+           background:#ebe7dd; color:var(--sub); font-size:.9rem; }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+  .meta { margin-top:12px; font-size:.85rem; color:var(--sub); }
+  .card h2 { margin:2px 0 4px; font-size:1.2rem; }
+  .card h2 a { color:inherit; text-decoration:none; }
+  .card h2 a::after { content:""; position:absolute; inset:0; border-radius:14px; } /* 카드 전체 클릭 */
+  .card h2 a:focus-visible { outline:none; }
+  .card h2 a:focus-visible::after { outline:3px solid var(--accent); }
+  .card p { margin:0; }
+  footer { margin-top:48px; color:var(--sub); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <!-- ① 제목과 소개 -->
+    <h1>Corner Room Idea</h1>
+    <p class="intro">아무것도 아닌 생각들의 집합소</p>
+    <div class="filters" id="filters"></div>
+  </header>
+  <main class="grid" id="grid"></main>
+  <footer>© 이름</footer>
+</div>
+
+<script>
+/* ② 작업 목록: { } 한 묶음이 카드 한 장입니다. 추가하려면 복사해서 붙이세요.
+   image 는 images 폴더에 올린 파일 이름과 대소문자까지 같아야 합니다. */
+const projects = [
+  { title:"첫 번째 작업", type:"웹사이트", status:"운영 중",
+    desc:"무엇을 하는 작업인지 한 줄로 적습니다.",
+    url:"https://example.com", image:"images/project1.png" },
+  { title:"두 번째 작업", type:"기사", status:"공개",
+    desc:"무엇을 하는 작업인지 한 줄로 적습니다.",
+    url:"https://example.com", image:"images/project2.png" },
+  { title:"세 번째 작업", type:"텔레그램 봇", status:"실험 중",
+    desc:"무엇을 하는 작업인지 한 줄로 적습니다.",
+    url:"https://example.com", image:"images/project3.png" },
+];
+
+/* 아래는 고치지 않아도 됩니다. */
+const grid = document.getElementById("grid"), filters = document.getElementById("filters");
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function draw(type) {
+  grid.replaceChildren(...projects.filter(p => type === "전체" || p.type === type).map(p => {
+    const card = el("article", "card"), thumb = el("div", "thumb"), img = el("img");
+    img.alt = p.title + " 화면";
+    img.onerror = () => { thumb.textContent = "이미지 준비 중"; };
+    img.src = p.image;
+    thumb.append(img);
+    const h = el("h2"), a = el("a", "", p.title);
+    a.href = p.url;
+    h.append(a);
+    card.append(thumb, el("div", "meta", p.type + " · " + p.status), h, el("p", "", p.desc));
+    return card;
+  }));
+  for (const b of filters.children) b.setAttribute("aria-pressed", b.dataset.type === type);
+}
+for (const t of ["전체", ...new Set(projects.map(p => p.type))]) {
+  const n = t === "전체" ? projects.length : projects.filter(p => p.type === t).length;
+  const b = el("button", "", t + " " + n);
+  b.dataset.type = t;
+  b.onclick = () => draw(t);
+  filters.append(b);
+}
+draw("전체");
+</script>
+</body>
+</html>
